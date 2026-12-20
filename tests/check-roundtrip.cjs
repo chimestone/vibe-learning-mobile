@@ -1,0 +1,15 @@
+// Three JSON files generated from synthetic data only, in before / import / after order.
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const read=name=>fs.readFileSync(name,'utf8')
+const src=['charts','diagrams','lesson','archive'].map(n=>read('src/assets/'+n+'.js')).join('\n')
+const {unpack,mergePlan}=new Function(src+'\nreturn {unpack,mergePlan}')()
+;(async()=>{
+ const [before,batch,after]=await Promise.all(process.argv.slice(2).map(path=>unpack(read(path))))
+ const planned=await mergePlan(batch.notes,before.notes)
+ const sorted=items=>[...items].sort((a,b)=>a.id.localeCompare(b.id))
+ assert.deepEqual(sorted(before.notes.concat(planned.incoming)),sorted(after.notes))
+ const repeated=await mergePlan(batch.notes,after.notes)
+ assert.equal(repeated.incoming.length,0)
+ console.log({before:before.count,added:planned.incoming.length,after:after.count,conflicts:planned.conflicts,repeat:repeated.incoming.length,allFieldsEqual:true})
+})()

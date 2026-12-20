@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vibe Learning · 六种外观</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;background:#edece7;color:#1f3532;max-width:1250px;font:16px/1.4 system-ui,sans-serif}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}header{margin-bottom:18px}h1{font-size:22px;margin:0}button{border:0;color:inherit;font:inherit;padding:10px 16px;border-radius:20px;cursor:pointer;background:#fff}button[aria-pressed=true]{background:#1f3532;color:white}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}figure{margin:0;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px #2221;background:white}figcaption{font-weight:bold;padding:10px 16px;border-bottom:1px solid #242f3217}img{width:100%;display:block}body[data-view=home] img{aspect-ratio:390/306;object-fit:cover;object-position:top}
+body[data-view=night]{background:#141a26;color:#fff}body[data-view=night] figure,body[data-view=night] button{background:#253142}body[data-view=night] button[aria-pressed=true]{background:#e0edff;color:#24304b}
+@media(max-width:900px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){main{grid-template-columns:1fr}body{padding:12px}button{font-size:14px;padding:10px}}
+</style>
+<header><h1>Vibe Learning　/　六种外观</h1><nav><button data-key="home">封面</button><button data-key="full">首页</button><button data-key="night">深色</button><button data-key="read">图解</button></nav></header><main></main>
+<script>
+const items=[['ridge','松风山水'],['orbit','轨道蓝图'],['pop','铅笔漫画'],['dusk','星夜灯塔'],['print','潮汐版画'],['classic','经典薄荷']]
+function show(key){
+ document.body.dataset.view=key
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===key))
+ document.querySelector('main').innerHTML=items.map(([id,name],i)=>'<figure><figcaption>0'+(i+1)+'　'+name+'</figcaption><img alt="'+name+'" src="'+(key==='full'?'home':key)+'07-'+id+'.png"></figure>').join('')
+}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.key)show(e.target.dataset.key)}
+show('home')
+</script></html>

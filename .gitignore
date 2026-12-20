@@ -1,0 +1,9 @@
+work/
+build/
+.env
+*.jks
+*.keystore
+*.apk
+node_modules/
+.agent/
+*.idsig

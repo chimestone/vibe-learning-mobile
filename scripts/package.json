@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "katex": "^0.16.25",
+    "playwright-core": "^1.56.1"
+  }
+}

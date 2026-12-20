@@ -1,0 +1,80 @@
+const {chromium}=require('../work/node_modules/playwright-core')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const fs=require('node:fs')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await browser.newPage({viewport:{width:390,height:844}})
+ p.setDefaultTimeout(3500)
+ const errors=[],remote=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('request',r=>{if(!r.url().startsWith('file:'))remote.push(r.url())})
+ await p.addInitScript(()=>{
+  window.Phone={
+   load:()=>localStorage.notes||'[]',dark:()=>false,
+   save:json=>{const list=JSON.parse(Phone.load()),n=JSON.parse(json)
+    localStorage.notes=JSON.stringify([n,...list.filter(t=>t.id!==n.id)]);return true},
+   ask:s=>window.promptSent=s,cancel:()=>window.cancelled=true,
+   exportFile:(name,body)=>window.exported={name,body}
+  }
+ })
+ const click=(name,index=0)=>p.getByRole('button',{name,exact:typeof name==='string'}).nth(index).click()
+ const shot=name=>p.screenshot({path:'docs/previews/'+name+'.png',fullPage:true})
+ const check=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+ const text=()=>p.locator('main').innerText()
+ const send=async q=>{await p.fill('#question',q);await click('生成图解')}
+ const respond=async x=>p.evaluate(s=>receive(s,''),typeof x==='string'?x:JSON.stringify(x))
+ await p.goto(pathToFileURL('build/assets/index.html').href)
+
+ await p.setViewportSize({width:320,height:640})
+ await click('离线实验')
+ const labY=()=>p.locator('[data-motion]').evaluate(el=>el.getBoundingClientRect().top+scrollY)
+ for(const width of [360,390,480]){
+  await p.setViewportSize({width,height:720})
+  await p.locator('[data-motion]').press('End')
+  const top=await labY()
+  await p.locator('[data-motion]').press('Home')
+  assert.equal(await labY(),top,'offline slider jumped at '+width)
+ }
+ await p.reload()
+ await p.setViewportSize({width:320,height:640})
+ await click('＋ 新建提问');await send('长链条')
+ await respond('顺序解释\n'+Array.from({length:32},(_,i)=>'图解|节点'+i+'|传递|节点'+(i+1)+'|说明'+(i+1)).join('\n'))
+ await p.locator('.step-menu summary').click()
+ assert.equal(await p.locator('.step-menu button').count(),32)
+ await click(/^32 ·/);await check()
+ assert.equal(await p.locator('.trail').count(),2)
+ assert.match(await text(),/说明32/)
+ await p.reload();await click(/长链条/);assert.match(await text(),/说明32/)
+ await p.evaluate(()=>{document.documentElement.style.fontSize='26px';document.documentElement.classList.add('dark')})
+ await p.locator('.step-menu summary').click();await check();await click(/^7 ·/);await check()
+ await click('追问这一步');await send('这里为何如此')
+ assert.match(await p.evaluate(()=>promptSent),/第 7 步 · 节点6 传递 节点7 说明7/)
+ await respond('这是文字解释。')
+ await p.reload();await click('＋ 新建提问');await send('运动题')
+ await respond('两车匀速相向。\n相遇|180|40|20|两车每小时接近 60 千米。')
+ await p.setViewportSize({width:360,height:720})
+ const sliderY=()=>p.locator('[data-motion]').evaluate(el=>el.getBoundingClientRect().top+scrollY)
+ const initial=await sliderY()
+ await p.locator('[data-motion]').evaluate(el=>{el.value=25;el.dispatchEvent(new Event('input',{bubbles:true}))})
+ assert.equal(await sliderY(),initial,'slider jumped')
+ await p.reload();await click(/运动题/)
+ assert.equal(await p.locator('[data-motion]').inputValue(),'25')
+ assert.match(await text(),/还相距 135 km/)
+ await click('导出副本')
+ const html=await p.evaluate(()=>exported.body)
+ assert.match(html,/还相距 135 km/);assert.match(html,/距甲起点 120 km/)
+ await click('追问这一步');await send('现在呢')
+ assert.match(await p.evaluate(()=>promptSent),/当前进度 25%/)
+ await respond('示例。\n分数|1|4|走过四分之一时间。\n函数|0|60|0|每小时缩短的距离。')
+ await p.locator('[data-motion]').press('End')
+ await p.reload();await click(/运动题/)
+ assert.doesNotMatch(await text(),/原文已变动/)
+ await p.locator('.step-menu summary').click();await shot('mixed05')
+ await click(/^2 ·/);await check()
+ assert(await p.evaluate(async()=>JSON.stringify((await unpack(await pack(notes))).notes)===JSON.stringify(notes)))
+ assert.deepEqual(errors,[]);assert.deepEqual(remote,[])
+ console.log('PASS 32-step jump, resume, quote, motion, export, mixed text, backup, offline')
+ }finally{await browser.close()}
+})()

@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>
+body{display:flex;background:#ddd;gap:10px;font:16px/1.6 "Microsoft Yahei";color:#203832}section{width:270px;padding:16px;background:#faf9f4;border-radius:20px}button,article{font:inherit;color:inherit;border:none;padding:12px;border-radius:12px;background:#dfefe8;margin:6px 0}button{background:#176653;color:white}h2{line-height:1.4}div{text-align:center}section:nth-child(n+3){background:white;color:#303c63}section:nth-child(n+3) article{background:#eef0ff}svg{width:100%}</style>
+<script>
+const title='为什么两个任务会互相等下去？', steps=['甲拿着锁 A，等待乙释放锁 B。','乙拿着锁 B，等待甲释放锁 A。']
+for(const b of [false,true]){
+document.write('<section>'+(b?'B　学习笔记<h2>最近打开</h2>':'A　学习笔记<h2>今天想弄懂什么？</h2><button>＋ 新建提问</button>　写空白笔记')+'<p>搜索笔记　　 文件夹</p><article>开始 · 离线示例<h3>'+title+'</h3></article>'+(b?'<button>新建</button>':'')+'</section>')
+document.write('<section>返回　　编辑　　关联<h2>'+title+'</h2>双方都要等到另一把锁，才会放开自己的锁。'+(b?steps.map((s,i)=>'<article>第 '+(i+1)+' 步<svg viewBox="0 0 250 45"><text x="125" y="27" text-anchor="middle">'+(i?'乙 → 甲':'甲 → 乙')+'</text></svg>'+s+'</article>').join(''):'<article id="step"></article><button onclick="show(0)">上一步</button> <button onclick="show(1)">下一步</button>')+'<p>追问　　写一句</p></section>')
+}
+function show(i){step.innerHTML='第 '+(i+1)+' / 2 步<div>甲'+(i?' ⇄ ':' → ')+'乙</div>'+steps[i]}
+show(0)
+</script>

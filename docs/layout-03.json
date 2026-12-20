@@ -1,0 +1,32 @@
+{
+  "chrome": "159.0.8154.59",
+  "results": [
+    {
+      "width": 320,
+      "height": 640,
+      "scale": 1.6,
+      "fixedP95": 0.2,
+      "domP95": 0.1,
+      "fixedClips": true,
+      "domFits": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scale": 1,
+      "fixedP95": 0.1,
+      "domP95": 0.1,
+      "fixedClips": true,
+      "domFits": true
+    },
+    {
+      "width": 760,
+      "height": 360,
+      "scale": 1.2,
+      "fixedP95": 0.1,
+      "domP95": 0.1,
+      "fixedClips": true,
+      "domFits": true
+    }
+  ]
+}
